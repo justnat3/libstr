@@ -21,14 +21,14 @@ int str(str_t *str, const char *charptr) {
 
 void chop_left(str_t *str, size_t amount) {
 	if (!str || !str->elems) return;
-	// TODO(reed): does not protect against remove beyond the len
+	if (((int)str->len - (int)amount) < 0) return; // overflow
 	str->elems += amount;
 	str->len -= amount;
 }
 
 void chop_right(str_t *str, size_t amount) {
 	if (!str || !str->elems) return;
-	// TODO(reed): does not protect against remove beyond the len
+	if (((int)str->len - (int)amount) < 0) return; // overflow
 	str->elems[str->len-1] -= amount;
 	str->len -= amount;
 }
@@ -36,7 +36,7 @@ void chop_right(str_t *str, size_t amount) {
 void trim_right(str_t *str) {
 	size_t p = str->len-1;
 	while (p > 0 && isspace(str->elems[p])) {
-		chop_right(str, 1); p--;
+		chop_right(str, 100); p--;
 	}
 }
 
