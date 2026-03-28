@@ -6,15 +6,9 @@
 
 #define ENOLIBSTR 1
 
-#define STR_PRINT(s) printf("%.*s\n", STR_ARGS(s);
-#define STR_ARGS(s) (int)s->len+1, s->elems);
-
-typedef struct {
-	char   *elems;
-	size_t len;
-} str_t;
-
+void str_trim(str_t *str) { str_trim_left(str); str_trim_right(str); }
 void str_free(str_t *str) { free(str->elems); free(str); }
+
 str_t *str_alloc(const char *charptr) {
 	str_t *str = malloc(sizeof(str_t));
 	if (!str || !charptr) return NULL;
@@ -57,8 +51,6 @@ void str_trim_left(str_t *str) {
 		str_chop_left(str, 1); str->elems++;
 	}
 }
-
-void str_trim(str_t *str) { str_trim_left(str); str_trim_right(str); }
 
 str_t *str_tcpy(str_t *str) {
 	if (!str) return str;
@@ -103,6 +95,7 @@ int str_view_contains(str_t *s1, str_t *s2) {
 	return -1;
 }
 
+/*
 int main(void) {
 	str_t *s = str_alloc("		Hello World			");
 	if (!s) return 1;
@@ -114,4 +107,5 @@ int main(void) {
 		
 	return 0;
 }
+*/
 
