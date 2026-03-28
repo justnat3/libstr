@@ -6,11 +6,15 @@
 
 #define EARGINVALID 1
 
+#define STR_PRINT(s) printf("%.*s\n", STR_ARGS(s);
+#define STR_ARGS(s) (int)s->len+1, s->elems);
+
 typedef struct str_t {
 	char   *elems;
 	size_t len;
 } str_t;
 
+void str_free(str_t *str) { free(str->elems); free(str); }
 int str(str_t *str, const char *charptr) {
 	if (!str || !charptr) return -EARGINVALID;
 	str->elems = strdup(charptr);
@@ -19,37 +23,37 @@ int str(str_t *str, const char *charptr) {
 	return 0;
 }
 
-void chop_left(str_t *str, size_t amount) {
+void str_chop_left(str_t *str, size_t amount) {
 	if (!str || !str->elems) return;
 	if (((int)str->len - (int)amount) < 0) return; // overflow
 	str->elems += amount;
 	str->len -= amount;
 }
 
-void chop_right(str_t *str, size_t amount) {
+void str_chop_right(str_t *str, size_t amount) {
 	if (!str || !str->elems) return;
 	if (((int)str->len - (int)amount) < 0) return; // overflow
-	str->elems[str->len-1] -= amount;
 	str->len -= amount;
 }
 
 void str_trim_right(str_t *str) {
-	size_t p = str->len-1;
-	while (p > 0 && isspace(str->elems[p])) {
-		chop_right(str, 1); p--;
+	size_t p = str->len; 
+	while (p > 0 && (isspace(str->elems[p]) || '\0' == str->elems[p])) {
+		str_chop_right(str, 1); p--;
 	}
 }
 
 void str_trim_left(str_t *str) {
-	size_t p = 0;
-	while (p < str->len && isspace(str->elems[0])) {
-		chop_left(str, 1); p++;
+	while (isspace(str->elems[0])) {
+		str_chop_left(str, 1); str->elems++;
 	}
 }
 
 void str_trim(str_t *str) { str_trim_left(str); str_trim_right(str); }
 
-void str_free(str_t *str) { free(str->elems); free(str); }
+void str_view_cmp(str_t *s1, str_t *s2) { 
+
+}
 
 str_t *str_tcpy(str_t *str) {
 	if (!str) return str;
@@ -61,28 +65,23 @@ str_t *str_tcpy(str_t *str) {
 	return dst;
 }
 
-void str_slice(str_t *str, size_t start, size_t end) { 
+str_t *str_slice(str_t *str, size_t start, size_t end) { 
 	str_t *cpy = str_tcpy(str);
 	cpy->elems = &cpy->elems[start];
 	cpy->len = end;
-	str_free(cpy);
-}
-
-int contains_const(str_t *str, const char *charptr) {
-	str_slice(str, 0, 5);
-	return 0;
+	return cpy;
 }
 
 
 int main(void) {
 	str_t *mystr = malloc(sizeof(str_t));
 	if (!mystr) return -ENOMEM;
-	int s = str(mystr, "		Hello 	World			");
+	int s = str(mystr, "		Hello World			");
 	if (s) return s;
 	
 	str_trim(mystr);
-	printf("|%d|%.*s|\n",
-		(int)mystr->len, (int)mystr->len, mystr->elems);
+	STR_PRINT(mystr);
+		
 	return 0;
 }
 
