@@ -77,27 +77,20 @@ str_t *str_slice(str_t *str, size_t start, size_t end) {
 	return cpy;
 }
 
-//int str_view_startswith(str_t *s1, str_t *s2);
 int str_view_diff(str_t *s1, str_t *s2, size_t start) {
-	int c = 0;
-	int p = 0;
+	int c = 0; int p = 0;
 	char *s1tmp = s1->elems;
 	char *s2tmp = s2->elems;
 	do {
-		if (*s1tmp  == *s2tmp) {
-			c++;
-			//printf("|change %d|char %c|matched %c|\n", c, *s1tmp, *s2tmp);
-			s2tmp++;
-		} 
-		s1tmp++; 
-		p++;
+		if (*s1tmp  == *s2tmp) { c++; s2tmp++; } 
+		s1tmp++; p++;
 	} while ( p < s1->len+1); //TODO(reed): we have to do +1 on everything, fix me
 	  			  // I wish it was one or the other. :(
-
 	if (0 <= c) return -1;
 	return c;
 }
 
+//int str_view_startswith(str_t *s1, str_t *s2);
 int str_view_contains(str_t *s1, str_t *s2) {
 	if (s1->len < s2->len) return -1;
 	for (size_t i = 0; i < s1->len; ++i) {
